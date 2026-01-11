@@ -93,7 +93,7 @@ class MathApp:
         )
 
         footer = Panel(
-            Align.center(f"{timer_text}\n{progress_bar}\n\n[dim]Press A, B, C, or D to answer[/dim]"),
+            Align.center(f"{timer_text}\n{progress_bar}\n\n[dim]A, B, C, D: Answer | P: Pause | J: Jump | Q: Quit[/dim]"),
             border_style=bar_color,
             box=box.HEAVY
         )
@@ -114,8 +114,17 @@ class MathApp:
         console.print(Panel("[bold cyan]NCERT MATH QUIZ[/bold cyan]\nEngine Loaded Successfully.\nPress Enter to Start...", box=box.DOUBLE))
         input()
 
-        for i, q in enumerate(self.questions):
-            result = self.ask_question_realtime(q, i + 1)
+        i = 0
+        while i < len(self.questions):
+            q = self.questions[i]
+            result = self.ask_question_realtime(q, i + 1, len(self.questions))
+            
+            if result.get("action") == "jump":
+                target = result.get("target_index")
+                if target is not None:
+                    i = target
+                    continue
+
             self.results.append(result)
 
             console.clear()
@@ -127,6 +136,7 @@ class MathApp:
                 console.print(Panel(f"[bold red]WRONG![/bold red]\nYou pressed: {result['key_pressed']}\nAnswer was: {q['answer']}\n\n{q.get('explanation', '')}", style="red"))
 
             time.sleep(2.5)
+            i += 1
 
         self.show_score()
 
